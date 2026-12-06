@@ -48,11 +48,12 @@ editing, re-encoding and applying by hand.
 - Access to a Kubernetes cluster, configured in **`~/.kube/config`**. `k8sec` always reads
   that file and uses its **current context**. (`$KUBECONFIG` and `--context` are not
   supported yet; switch with `kubectl config use-context` first.)
-- Permission to `list`, `update` and `create` Secrets in the namespace you use. See
-  [docs/permissions.md](docs/permissions.md) for a minimal Role.
+- Permission to `list`, `update` and `create` Secrets in the namespace you use. Creating requires `create` in the
+  namespace chosen at the prompt. See [docs/permissions.md](docs/permissions.md) for a
+  minimal Role.
 - A terminal text editor. Set `EDITOR` (for example `vim`, `nvim`, `nano`); if unset,
   `k8sec` runs `nano`.
-- To build: **Go 1.26+** and `git` (and `make` if you want to use the Makefile).
+- To build: **Go 1.27+** and `git` (and `make` if you want to use the Makefile).
 
 ## Installation
 
@@ -78,6 +79,8 @@ sudo install -m 0755 bin/k8sec /usr/local/bin/k8sec
 
 > `go install github.com/SpaceTent/k8sec@latest` does **not** work at the moment, because
 > `go.mod` declares the module as `k8sec` rather than `github.com/SpaceTent/k8sec`.
+
+See the [changelog](CHANGELOG.md) for changes since the latest tag.
 
 Check the build:
 
@@ -166,6 +169,7 @@ While filtering:
 | --- | --- |
 | Type | Narrow the list (fuzzy match on the Secret name) |
 | `Enter` | Edit the highlighted (top) match straight away |
+| `Tab` | Apply the filter |
 | `Esc` | Cancel the filter |
 
 > **Heads-up:** `a` is caught before the filter sees it, so typing a name that contains
@@ -199,11 +203,12 @@ Please read these before using `k8sec` on important Secrets.
 > because that differs from the original, `k8sec` **writes the truncated value to the
 > cluster even if you didn't edit anything**. Use `kubectl` for those Secrets.
 
-- **Order:** keys appear in random order each time (they come from a Go map).
-- **Comments:** there's no comment syntax. A line like `# note=x` becomes a key called
-  `# note`. Lines without `=` and blank lines are ignored.
-- **Whitespace:** keys and values are taken exactly as typed, including spaces around `=`.
-- **Removing a key:** delete its line; the key is removed on update.
+- **Comments:** blank lines and lines whose first non-whitespace character is `#` are
+  ignored. The first `=` separates the key from the value. Later `=` and `#` characters
+  are literal. Lines without `=` are ignored.
+- **Values:** values can be empty. Spaces and quotes are literal. Omit spaces around the
+  key. If a key appears more than once, the last entry wins.
+- **Removing a key:** delete or comment out its line to remove the key on update.
 - **Binary values** that aren't valid text will not round-trip cleanly.
 - **Kubeconfig:** only `~/.kube/config` and its current context are used.
 - **Editor command:** `EDITOR` must be a single program name or path; arguments (such as
@@ -222,7 +227,7 @@ Please read these before using `k8sec` on important Secrets.
 - While you edit, the values are in a temporary file readable only by you (`0600`) in
   your system temp directory. It's removed when `k8sec` exits normally, but your editor
   may keep its own swap/backup files (for example Vim's `.swp`). Configure your editor
-  accordingly.
+  accordingly. A forced termination can also leave the temporary file behind.
 - `k8sec` uses whatever permissions your kubeconfig grants. Prefer a namespaced Role with
   only `list`, `update` and `create` on `secrets` ([docs/permissions.md](docs/permissions.md)).
 

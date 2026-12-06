@@ -10,9 +10,16 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 - For anything bigger than a small fix, open an issue first so we can agree on the approach.
 
+## Reporting a bug
+
+Search [existing issues](https://github.com/SpaceTent/k8sec/issues) before filing a report.
+Include the version and build time from `./bin/k8sec -h`, your OS, the steps to reproduce,
+and the expected and actual results. Redact cluster, account, and credential details from
+logs and screenshots.
+
 ## Development setup
 
-You need Go **1.26+** (see `go.mod`), `git`, and optionally `make`, `goimports` and
+You need Go **1.27+** (see `go.mod`), `git`, and optionally `make`, `goimports` and
 `govulncheck`.
 
 ```bash
@@ -56,13 +63,16 @@ To test with limited permissions, use the Role in [docs/permissions.md](docs/per
 
 ## Tests
 
-There are no automated tests yet, and adding them is a great first contribution. Good
-candidates are the pure functions in `main.go`: `secretToEnv`, `readEnv`, `hasChanges` and
-`getNamespace`. Table-driven tests with the standard `testing` package are fine.
+Unit tests and the help command run without a Kubernetes cluster.
 
 ```bash
 go test ./...
 ```
+
+When updating Kubernetes dependencies, check the `kube-openapi` version selected by
+`apimachinery`. Newer `kube-openapi` revisions can return structured-merge-diff v7 types
+where [`apimachinery` v0.37.3](https://github.com/kubernetes/apimachinery/blob/v0.37.3/go.mod)
+expects v6.
 
 ## Making a change
 
@@ -76,6 +86,7 @@ go test ./...
    goimports -w .     # if installed
    go vet ./...
    go test ./...
+   git diff --check
    govulncheck ./...  # if installed
    ```
 

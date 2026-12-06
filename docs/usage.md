@@ -74,8 +74,8 @@ no changes
 Rules for the file:
 
 - One `KEY=VALUE` per line. Everything after the first `=` is the value.
-- Blank lines and lines without `=` are ignored.
-- Delete a line to remove that key. Add a line to add a key.
+- Blank lines, lines without `=`, and lines that start with `#` after optional whitespace are ignored.
+- Delete or comment out a line to remove its key. Add a line to add a key.
 - **Don't use `k8sec` on Secrets with multi-line values** (certificates, keys, JSON). They
   get truncated to their first line and written back even if you change nothing.
 

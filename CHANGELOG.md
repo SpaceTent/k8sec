@@ -13,10 +13,16 @@ existing tags were reconstructed from the git history.
 - Expanded README with screenshots, `docs/usage.md`, `docs/permissions.md` and
   `docs/architecture.md`.
 
+### Fixed
+
+- Skip full-line comments in the Secret editor, including indented comments and commented-out assignments. Preserve literal `#` characters inside values.
+- Read values larger than 64 KiB without silently dropping subsequent entries.
+
 ## [v0.0.2] - 2026-04-11
 
 ### Removed
-- Compiled binary removed from the repository; `bin/` is now git-ignored.
+- Compiled binary removed from the repository; `bin/` is now git-ignored. Build with
+  `make build` to produce `bin/k8sec`.
 
 ## [v0.0.1] - 2026-04-11
 

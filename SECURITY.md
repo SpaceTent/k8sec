@@ -13,14 +13,18 @@ There are no binary releases yet. Fixes land on `master` and are tagged as the n
 
 Report privately using GitHub's
 [private vulnerability reporting](https://github.com/SpaceTent/k8sec/security/advisories/new)
-(**Security** tab → **Report a vulnerability**). If that isn't available, email
-**mark@ackroyd.net** with `[k8sec security]` in the subject.
+(**Security** tab → **Report a vulnerability**). If that isn't available, use the
+[public contact listed on SpaceTent's GitHub organisation profile](https://github.com/SpaceTent).
 
 Please include:
 
 - What the issue is and what an attacker could do with it.
 - Steps to reproduce (use dummy Secrets, never real values).
 - `k8sec` version or commit, OS, and Kubernetes version.
+
+Share the smallest example that shows the issue. Omit live Secret contents, kubeconfigs,
+tokens, private endpoints, and other sensitive information. Use
+[GitHub Issues](https://github.com/SpaceTent/k8sec/issues) for ordinary bugs and feature requests.
 
 We'll acknowledge your report as soon as we can, keep you informed while we fix it, and
 credit you in the release notes unless you prefer to stay anonymous.

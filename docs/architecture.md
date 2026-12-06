@@ -45,9 +45,9 @@ flowchart TD
 `secretToEnv` writes `key=value\n` for every entry in `Secret.Data` (client-go has already
 base64-decoded these bytes). `readEnv` reads the file back line by line:
 
-- skips blank lines;
-- splits on the **first** `=`; lines without `=` are skipped;
-- keeps keys and values exactly as written (no trimming, no comments, no quoting).
+- skips blank lines and lines whose first non-whitespace character is `#`.
+- splits on the **first** `=` and skips lines without `=`.
+- keeps keys and values exactly as written, including any `#` characters in values.
 
 `hasChanges` compares the key count and each value. Because each line is a whole value,
 values that contain newlines can't round-trip (see the README's

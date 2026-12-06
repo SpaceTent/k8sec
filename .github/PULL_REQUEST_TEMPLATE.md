@@ -23,4 +23,4 @@ Fixes #<!-- issue number, if any -->
 
 ## How was this tested?
 
-<!-- Cluster type (kind, minikube, ...), $EDITOR, terminal. Screenshots for TUI changes (dummy data only). -->
+<!-- Cluster type (kind, minikube, ...), $EDITOR, terminal. Include screenshots for TUI changes. Use only synthetic data in examples, screenshots, and logs. -->

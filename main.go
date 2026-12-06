@@ -185,27 +185,19 @@ func openEditor(file string) {
 func readEnv(file string) map[string][]byte {
 	out := make(map[string][]byte)
 
-	f, err := os.Open(file)
+	content, err := os.ReadFile(file)
 	must(err)
-	defer f.Close()
 
-	scanner := bufio.NewScanner(f)
-	for scanner.Scan() {
-		line := scanner.Text()
-
-		if strings.TrimSpace(line) == "" {
+	for line := range strings.SplitSeq(string(content), "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
 		}
 
-		parts := strings.SplitN(line, "=", 2)
-		if len(parts) != 2 {
-			continue
+		if key, value, ok := strings.Cut(line, "="); ok {
+			out[key] = []byte(value)
 		}
-
-		key := parts[0]
-		val := parts[1]
-
-		out[key] = []byte(val)
 	}
 
 	return out
