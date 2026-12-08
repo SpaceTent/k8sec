@@ -13,6 +13,8 @@ existing tags were reconstructed from the git history.
 - Expanded README with screenshots, `docs/usage.md`, `docs/permissions.md` and
   `docs/architecture.md`.
 
+- Sort Secret keys in the editor and separate groups that share an underscore-delimited prefix with blank lines.
+
 ### Fixed
 
 - Skip full-line comments in the Secret editor, including indented comments and commented-out assignments. Preserve literal `#` characters inside values.

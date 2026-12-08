@@ -9,9 +9,11 @@ import (
 	"flag"
 	"fmt"
 	"io/ioutil"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/list"
@@ -144,10 +146,26 @@ func hasChanges(old, new map[string][]byte) bool {
 }
 
 func secretToEnv(secret v1.Secret) string {
-	var b strings.Builder
+	keys := slices.Sorted(maps.Keys(secret.Data))
+	prefixCounts := make(map[string]int)
+	for _, key := range keys {
+		if prefix, _, ok := strings.Cut(key, "_"); ok && prefix != "" {
+			prefixCounts[prefix]++
+		}
+	}
 
-	for k, v := range secret.Data {
-		b.WriteString(fmt.Sprintf("%s=%s\n", k, string(v)))
+	var b strings.Builder
+	previousGroup := ""
+	for i, key := range keys {
+		group := ""
+		if prefix, _, ok := strings.Cut(key, "_"); ok && prefixCounts[prefix] >= 2 {
+			group = prefix
+		}
+		if i > 0 && group != previousGroup {
+			b.WriteByte('\n')
+		}
+		fmt.Fprintf(&b, "%s=%s\n", key, secret.Data[key])
+		previousGroup = group
 	}
 
 	return b.String()

@@ -5,7 +5,41 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	v1 "k8s.io/api/core/v1"
 )
+
+func TestSecretToEnv(t *testing.T) {
+	secret := v1.Secret{Data: map[string][]byte{
+		"RANDOMAPI_NAME":      []byte("Demo #2"),
+		"LOGGING":             []byte("on"),
+		"RANDOMAPI_CLIENT_ID": []byte("demo=id"),
+		"APP_TOKEN":           []byte("demo"),
+		"Z_DEBUG":             []byte("on"),
+		"RANDOMAPI_KEY":       []byte("demo"),
+		"APP_NAME":            []byte("demo"),
+		"OTHER_PORT":          []byte("1234"),
+		"SERVICE":             []byte("enabled"),
+		"SERVICE_NAME":        []byte(""),
+	}}
+	want := `APP_NAME=demo
+APP_TOKEN=demo
+
+LOGGING=on
+OTHER_PORT=1234
+
+RANDOMAPI_CLIENT_ID=demo=id
+RANDOMAPI_KEY=demo
+RANDOMAPI_NAME=Demo #2
+
+SERVICE=enabled
+SERVICE_NAME=
+Z_DEBUG=on
+`
+	if got := secretToEnv(secret); got != want {
+		t.Errorf("editor content = %q, want %q", got, want)
+	}
+}
 
 func TestReadEnv(t *testing.T) {
 	largeValue := strings.Repeat("x", 70*1024)

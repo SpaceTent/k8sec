@@ -181,11 +181,16 @@ While filtering:
 1. **Connect**: builds a client from `~/.kube/config` (current context) using `client-go`.
 2. **List**: fetches all Secrets in the namespace and shows them in a Bubble Tea list.
 3. **Edit**: writes the selected Secret's data to a temporary file (`$TMPDIR/ksec-*.env`,
-   mode `0600`) as `KEY=VALUE` lines, then runs `$EDITOR <file>`.
+   mode `0600`) as `KEY=VALUE` lines, then runs `$EDITOR <file>`. Keys are sorted
+   alphabetically. When two or more keys share a prefix before the first underscore, such
+   as `RANDOMAPI_KEY` and `RANDOMAPI_NAME`, blank lines separate that group from neighbouring
+   entries.
 4. **Compare**: after the editor exits, re-reads the file and compares it with the
    original data.
 5. **Update**: if anything changed, replaces the Secret's `data` and calls `Update`.
-   Otherwise prints `no changes`. The temp file is deleted either way.
+   Otherwise prints `no changes`. Close the editor without saving to discard edits. If the
+   update fails with a conflict, reopen the Secret and apply your edits to the latest data.
+   The temp file is deleted in each case.
 6. **Create** (`a`): asks for a name and a namespace (defaulting to the current one),
    opens an empty file in your editor, and creates an `Opaque` Secret from the lines you
    enter. An empty file creates nothing.

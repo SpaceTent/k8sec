@@ -70,7 +70,11 @@ func TestSecretEditorRequests(t *testing.T) {
 			original := v1.Secret{
 				ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: namespace, ResourceVersion: resourceVersion},
 				Type:       v1.SecretTypeOpaque,
-				Data:       map[string][]byte{"LABEL": []byte("old")},
+				Data: map[string][]byte{
+					"LABEL":      []byte("old"),
+					"LABEL_KEY":  []byte("demo"),
+					"LABEL_NAME": []byte("demo"),
+				},
 			}
 			var requests atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
