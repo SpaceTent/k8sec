@@ -13,6 +13,10 @@ existing tags were reconstructed from the git history.
 - Expanded README with screenshots, `docs/usage.md`, `docs/permissions.md` and
   `docs/architecture.md`.
 
+- Homebrew formula (`brew install ack3rs/tap/k8sec`), released macOS and Linux binaries
+  for amd64 and arm64, `make dist`, and a GitHub Actions build and release workflow.
+- `-version` flag.
+
 - Sort Secret keys in the editor and separate groups that share an underscore-delimited prefix with blank lines.
 
 ### Fixed

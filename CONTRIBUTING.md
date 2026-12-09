@@ -99,6 +99,9 @@ expects v6.
 | Target | What it does |
 | --- | --- |
 | `make build` | Builds `bin/k8sec` with `VERSION` (from `git describe --tags`) and `BUILDTIME` embedded |
+| `make test` / `make vet` | Run the tests; `go vet` plus a `gofmt` check (what CI runs) |
+| `make dist` | Cross-compiles macOS and Linux (amd64, arm64) into `dist/` as `.tar.gz` archives with `SHA256SUMS` |
+| `make formula` | Prints the Homebrew formula for the current `dist/` build |
 | `make fmt` | `go mod tidy`, `goimports`, `gofmt -s` |
 | `make commit` / `make release` | Maintainer shortcuts that commit, tag and **push**. Contributors should use normal git and pull requests instead. |
 

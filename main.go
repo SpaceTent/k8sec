@@ -39,7 +39,13 @@ func main() {
 	}
 
 	nsFlag := flag.String("n", "", "namespace to use (overrides NAMESPACE env var, defaults to 'default')")
+	versionFlag := flag.Bool("version", false, "print the version and exit")
 	flag.Parse()
+
+	if *versionFlag {
+		fmt.Printf("k8sec %s\n", VERSION)
+		return
+	}
 
 	client := mustClient()
 	ns := getNamespace(*nsFlag)

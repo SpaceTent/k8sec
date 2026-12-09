@@ -57,7 +57,18 @@ editing, re-encoding and applying by hand.
 
 ## Installation
 
-There are no pre-built binaries yet, so build from source:
+### Homebrew (macOS and Linux)
+
+```bash
+brew install ack3rs/tap/k8sec
+```
+
+### Pre-built binaries
+
+Each [release](https://github.com/SpaceTent/k8sec/releases) has `.tar.gz` archives for macOS
+and Linux on `amd64` and `arm64`, plus a `SHA256SUMS` file.
+
+### From source
 
 ```bash
 git clone https://github.com/SpaceTent/k8sec.git
@@ -93,6 +104,8 @@ BuildTime: 20261010-160808
 Usage of k8sec:
   -n string
     	namespace to use (overrides NAMESPACE env var, defaults to 'default')
+  -version
+    	print the version and exit
 ```
 
 ## Quick start
