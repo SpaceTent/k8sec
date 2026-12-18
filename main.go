@@ -26,11 +26,22 @@ import (
 )
 
 var docStyle = lipgloss.NewStyle().Margin(1, 2)
+
+// banner is "k8sec" in the figlet Graffiti font, shown at the top of -h.
+const banner = ` __     ______
+|  | __/  __  \  ______ ____   ____
+|  |/ />      < /  ___// __ \_/ ___\
+|    </   --   \\___ \\  ___/\  \___
+|__|_ \______  /____  >\___  >\___  >
+     \/      \/     \/     \/     \/
+`
+
 var VERSION = "Development"
 var BUILDTIME = ""
 
 func main() {
 	flag.Usage = func() {
+		fmt.Fprintf(os.Stderr, "%s\n", banner)
 		fmt.Fprintf(os.Stderr, "k8sec: TUI-based Kubernetes Secret editor\n")
 		fmt.Fprintf(os.Stderr, "Version: %s\n", VERSION)
 		fmt.Fprintf(os.Stderr, "BuildTime: %s\n", BUILDTIME)
