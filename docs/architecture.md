@@ -43,7 +43,10 @@ flowchart TD
 ## The edit format
 
 `secretToEnv` writes `key=value\n` for every entry in `Secret.Data` (client-go has already
-base64-decoded these bytes). `readEnv` reads the file back line by line:
+base64-decoded these bytes). Keys are written in sorted order. It first counts how many keys
+share each prefix before the first `_`; a prefix used by two or more keys forms a group, and
+every other key falls into one shared "ungrouped" bucket. A blank line is written whenever the
+group changes from one key to the next. The same function produces the `--backup` files. `readEnv` reads the file back line by line:
 
 - skips blank lines and lines whose first non-whitespace character is `#`.
 - splits on the **first** `=` and skips lines without `=`.

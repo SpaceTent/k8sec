@@ -45,9 +45,13 @@ Press `Enter` to edit the top match straight away, or `Esc` to cancel the filter
 ## Edit
 
 Highlight a Secret and press `Enter`. Your editor opens a temporary file with one decoded
-`KEY=VALUE` per line:
+`KEY=VALUE` per line, sorted alphabetically:
 
-![postgres-credentials open in nano](images/k8sec-edit.png)
+```text
+POSTGRES_DB=app
+POSTGRES_PASSWORD=change-me
+POSTGRES_USER=app
+```
 
 Change `POSTGRES_PASSWORD=change-me` to a new value, save and exit:
 
@@ -70,6 +74,78 @@ If you exit the editor without changing anything:
 ```text
 no changes
 ```
+
+### The edit file
+
+To make larger Secrets easier to read, `k8sec` lays the file out like this:
+
+- **Keys are sorted alphabetically**, whatever order they're stored in.
+- **Related keys are grouped.** When two or more keys share a prefix (the text before the
+  first `_`), they form a group, and a blank line separates each group from the entries
+  around it. Keys with no underscore, or whose prefix no other key shares, sit together
+  without blank lines between them.
+
+For example, take an app's Secret with twenty keys, created in no particular order:
+
+```text
+STRIPE_WEBHOOK_SECRET=whsec_example
+DATABASE_USER=app
+PORT=8080
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+LOG_LEVEL=info
+SMTP_HOST=smtp.example.com
+DATABASE_HOST=db.internal
+STRIPE_API_KEY=sk_test_example
+AWS_REGION=eu-west-1
+SENTRY_DSN=https://abc123@o0.ingest.sentry.io/0
+SMTP_PASSWORD=change-me
+DATABASE_PASSWORD=change-me
+REDIS_URL=redis://cache:6379
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+SMTP_USER=mailer
+DATABASE_NAME=app
+DEBUG=false
+SMTP_PORT=587
+DATABASE_PORT=5432
+JWT_SECRET=change-me-too
+```
+
+`k8sec` opens it as:
+
+```text
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+AWS_REGION=eu-west-1
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+DATABASE_HOST=db.internal
+DATABASE_NAME=app
+DATABASE_PASSWORD=change-me
+DATABASE_PORT=5432
+DATABASE_USER=app
+
+DEBUG=false
+JWT_SECRET=change-me-too
+LOG_LEVEL=info
+PORT=8080
+REDIS_URL=redis://cache:6379
+SENTRY_DSN=https://abc123@o0.ingest.sentry.io/0
+
+SMTP_HOST=smtp.example.com
+SMTP_PASSWORD=change-me
+SMTP_PORT=587
+SMTP_USER=mailer
+
+STRIPE_API_KEY=sk_test_example
+STRIPE_WEBHOOK_SECRET=whsec_example
+```
+
+`AWS_`, `DATABASE_`, `SMTP_` and `STRIPE_` each have two or more keys, so each gets its own
+block. `DEBUG` and `PORT` have no underscore, and `JWT_`, `LOG_`, `REDIS_` and `SENTRY_`
+are each used only once, so those six keys share one block in alphabetical order.
+
+The ordering and blank lines are only for display. Kubernetes doesn't store an order, the
+blank lines are ignored when the file is read back, and opening and saving without edits
+still prints `no changes`. `--backup` files use the same layout.
 
 Rules for the file:
 

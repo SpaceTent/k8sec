@@ -121,13 +121,16 @@ k8sec -n demo
 ```
 
 1. Use the arrow keys (or `j`/`k`) to highlight a Secret and press **Enter**.
-2. Your editor opens with one `KEY=VALUE` line per key:
+2. Your editor opens with one `KEY=VALUE` line per key, sorted alphabetically:
 
    ```text
-   POSTGRES_USER=app
    POSTGRES_DB=app
    POSTGRES_PASSWORD=change-me
+   POSTGRES_USER=app
    ```
+
+   Keys that share a prefix (the part before the first `_`) are grouped together, with a
+   blank line between groups. See [The edit file](docs/usage.md#the-edit-file).
 
 3. Change a value, save and quit. `k8sec` updates the Secret:
 
