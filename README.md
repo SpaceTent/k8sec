@@ -102,6 +102,8 @@ Version: v0.0.2
 BuildTime: 20261010-160808
 
 Usage of k8sec:
+  -backup
+    	write every secret in the namespace to <cluster>/<secret>.txt in plain text and exit
   -n string
     	namespace to use (overrides NAMESPACE env var, defaults to 'default')
   -version
@@ -142,7 +144,7 @@ A step-by-step walkthrough, including creating a Secret, is in
 ## Usage
 
 ```text
-k8sec [-n namespace]
+k8sec [-n namespace] [--backup]
 ```
 
 | Option | Description |
@@ -150,6 +152,7 @@ k8sec [-n namespace]
 | `-n <namespace>` | Namespace to work in. Takes priority over `NAMESPACE`. |
 | `NAMESPACE` env var | Namespace to use when `-n` isn't given. |
 | `EDITOR` env var | Editor command to run. Defaults to `nano`. |
+| `--backup` | Write every Secret in the namespace to `<cluster>/<secret>.txt` in the current directory, then exit. See [Backup](#backup). |
 | `-h` | Show help, version and build time. |
 
 If neither `-n` nor `NAMESPACE` is set, `k8sec` uses `default`. It does **not** read the
@@ -161,6 +164,20 @@ k8sec -n my-namespace       # explicit namespace (recommended)
 NAMESPACE=my-namespace k8sec
 EDITOR=vim k8sec -n my-namespace
 ```
+
+## Backup
+
+```bash
+k8sec -n my-namespace --backup
+```
+
+Writes one file per Secret to `<cluster>/<secret>.txt` in the current directory, using
+the same decoded `KEY=VALUE` format as the editor. `<cluster>` is the cluster of your
+current kubeconfig context, with characters such as `/` and `:` replaced by `_`. Existing
+files are overwritten.
+
+> **The files contain your Secrets in plain text.** The directory is created `0700` and
+> each file `0600`, but don't commit them, and delete them when you're done.
 
 ## Keybindings
 

@@ -17,6 +17,8 @@ existing tags were reconstructed from the git history.
   for amd64 and arm64, `make dist`, and a GitHub Actions build and release workflow.
 - `-version` flag.
 
+- `--backup` flag: write every Secret in the namespace to `<cluster>/<secret>.txt` in plain text.
+
 - Sort Secret keys in the editor and separate groups that share an underscore-delimited prefix with blank lines.
 
 ### Fixed

@@ -40,6 +40,7 @@ func main() {
 
 	nsFlag := flag.String("n", "", "namespace to use (overrides NAMESPACE env var, defaults to 'default')")
 	versionFlag := flag.Bool("version", false, "print the version and exit")
+	backupFlag := flag.Bool("backup", false, "write every secret in the namespace to <cluster>/<secret>.txt in plain text and exit")
 	flag.Parse()
 
 	if *versionFlag {
@@ -50,6 +51,14 @@ func main() {
 	client := mustClient()
 	ns := getNamespace(*nsFlag)
 	secrets := listSecrets(client, ns)
+
+	if *backupFlag {
+		dir := sanitizeFileName(currentClusterName())
+		n, err := backupSecrets(dir, secrets)
+		must(err)
+		fmt.Printf("Backed up %d secret(s) from namespace %s to %s/\n", n, ns, dir)
+		return
+	}
 	selected, add := selectSecret(secrets)
 
 	if add {
@@ -59,13 +68,83 @@ func main() {
 	}
 }
 
+func kubeconfigPath() string {
+	return filepath.Join(os.Getenv("HOME"), ".kube", "config")
+}
+
 func mustClient() *kubernetes.Clientset {
-	kubeconfig := filepath.Join(os.Getenv("HOME"), ".kube", "config")
-	config, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
+	config, err := clientcmd.BuildConfigFromFlags("", kubeconfigPath())
 	must(err)
 	client, err := kubernetes.NewForConfig(config)
 	must(err)
 	return client
+}
+
+// currentClusterName returns the cluster name of the current kubeconfig context,
+// falling back to the context name when the context has no cluster.
+func currentClusterName() string {
+	cfg, err := clientcmd.LoadFromFile(kubeconfigPath())
+	must(err)
+
+	ctxName := cfg.CurrentContext
+	if ctx, ok := cfg.Contexts[ctxName]; ok && ctx.Cluster != "" {
+		return ctx.Cluster
+	}
+	if ctxName == "" {
+		return "cluster"
+	}
+	return ctxName
+}
+
+// sanitizeFileName makes a name safe to use as a single path element.
+// Cluster names such as EKS ARNs contain ':' and '/'.
+func sanitizeFileName(name string) string {
+	name = strings.Map(func(r rune) rune {
+		switch r {
+		case '/', '\\', ':', '*', '?', '"', '<', '>', '|':
+			return '_'
+		}
+		if r < 0x20 {
+			return '_'
+		}
+		return r
+	}, name)
+	if name == "" || name == "." || name == ".." {
+		return "_"
+	}
+	return name
+}
+
+// backupSecrets writes each secret to dir/<name>.txt in the same KEY=VALUE
+// format the editor uses. The files hold plaintext secrets, so the directory
+// is created 0700 and each file 0600.
+func backupSecrets(dir string, secrets []v1.Secret) (int, error) {
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return 0, err
+	}
+	if err := os.Chmod(dir, 0700); err != nil {
+		return 0, err
+	}
+
+	for i, s := range secrets {
+		path := filepath.Join(dir, sanitizeFileName(s.Name)+".txt")
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+		if err != nil {
+			return i, err
+		}
+		if err := f.Chmod(0600); err != nil {
+			f.Close()
+			return i, err
+		}
+		if _, err := f.WriteString(secretToEnv(s)); err != nil {
+			f.Close()
+			return i, err
+		}
+		if err := f.Close(); err != nil {
+			return i, err
+		}
+	}
+	return len(secrets), nil
 }
 
 func getNamespace(flagNS string) string {
