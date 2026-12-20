@@ -241,27 +241,81 @@ func hasChanges(old, new map[string][]byte) bool {
 	return false
 }
 
+// isCommentKey reports whether key is a comment key such as _S3: a note about
+// the key S3 and the keys starting with S3_.
+func isCommentKey(key string) bool {
+	return len(key) > 1 && key[0] == '_'
+}
+
+// secretToEnv renders a Secret as sorted KEY=VALUE lines. Keys sharing a
+// prefix before the first _ are grouped, with blank lines between groups.
+// A comment key _X is written directly above the first key that is X or
+// starts with X_; comment keys that match nothing go at the top.
 func secretToEnv(secret v1.Secret) string {
-	keys := slices.Sorted(maps.Keys(secret.Data))
+	var keys, comments []string
+	for _, key := range slices.Sorted(maps.Keys(secret.Data)) {
+		if isCommentKey(key) {
+			comments = append(comments, key)
+		} else {
+			keys = append(keys, key)
+		}
+	}
+
 	prefixCounts := make(map[string]int)
 	for _, key := range keys {
 		if prefix, _, ok := strings.Cut(key, "_"); ok && prefix != "" {
 			prefixCounts[prefix]++
 		}
 	}
+	groups := make(map[string]string, len(keys))
+	for _, key := range keys {
+		if prefix, _, ok := strings.Cut(key, "_"); ok && prefixCounts[prefix] >= 2 {
+			groups[key] = prefix
+		}
+	}
+
+	// Attach each comment to its target. Ungrouped keys a comment matches
+	// form that comment's own group; comments are sorted, so the broadest
+	// comment claims them first.
+	before := make(map[string][]string)
+	var orphans []string
+	for _, comment := range comments {
+		target := comment[1:]
+		matched := false
+		for _, key := range keys {
+			if key != target && !strings.HasPrefix(key, target+"_") {
+				continue
+			}
+			if !matched {
+				before[key] = append(before[key], comment)
+				matched = true
+			}
+			if groups[key] == "" {
+				groups[key] = comment
+			}
+		}
+		if !matched {
+			orphans = append(orphans, comment)
+		}
+	}
 
 	var b strings.Builder
-	previousGroup := ""
-	for i, key := range keys {
-		group := ""
-		if prefix, _, ok := strings.Cut(key, "_"); ok && prefixCounts[prefix] >= 2 {
-			group = prefix
-		}
-		if i > 0 && group != previousGroup {
+	for _, comment := range orphans {
+		fmt.Fprintf(&b, "%s=%s\n", comment, secret.Data[comment])
+	}
+	started := len(orphans) > 0
+	previousGroup := "\x00orphans"
+	for _, key := range keys {
+		group := groups[key]
+		if started && group != previousGroup {
 			b.WriteByte('\n')
+		}
+		for _, comment := range before[key] {
+			fmt.Fprintf(&b, "%s=%s\n", comment, secret.Data[comment])
 		}
 		fmt.Fprintf(&b, "%s=%s\n", key, secret.Data[key])
 		previousGroup = group
+		started = true
 	}
 
 	return b.String()

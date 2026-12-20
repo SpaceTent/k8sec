@@ -41,6 +41,71 @@ Z_DEBUG=on
 	}
 }
 
+func TestSecretToEnvComments(t *testing.T) {
+	tests := []struct {
+		name string
+		data map[string]string
+		want string
+	}{
+		{
+			name: "group comment sits above its group",
+			data: map[string]string{"_S3": "note", "S3_USER": "Mark", "S3_PASSWORD": "blah", "S3_SERVER": "blah", "S3_BOB": "muppet", "PORT": "80"},
+			want: "PORT=80\n\n_S3=note\nS3_BOB=muppet\nS3_PASSWORD=blah\nS3_SERVER=blah\nS3_USER=Mark\n",
+		},
+		{
+			name: "comment on a single key gets its own block",
+			data: map[string]string{"_DATABASE_URL": "note", "DATABASE_URL": "pg", "LOG_LEVEL": "info", "PORT": "80"},
+			want: "_DATABASE_URL=note\nDATABASE_URL=pg\n\nLOG_LEVEL=info\nPORT=80\n",
+		},
+		{
+			name: "prefix comment on a lone key",
+			data: map[string]string{"_DATABASE": "note", "DATABASE_URL": "pg", "PORT": "80"},
+			want: "_DATABASE=note\nDATABASE_URL=pg\n\nPORT=80\n",
+		},
+		{
+			name: "bare key and lone prefixed key form one block",
+			data: map[string]string{"_SERVICE": "note", "SERVICE": "on", "SERVICE_NAME": "svc", "APP": "a", "Z": "z"},
+			want: "APP=a\n\n_SERVICE=note\nSERVICE=on\nSERVICE_NAME=svc\n\nZ=z\n",
+		},
+		{
+			name: "orphan comment goes to the top",
+			data: map[string]string{"_NOTES": "owned by platform", "PORT": "80"},
+			want: "_NOTES=owned by platform\n\nPORT=80\n",
+		},
+		{
+			name: "only orphan comments",
+			data: map[string]string{"_B": "two", "_A": "one"},
+			want: "_A=one\n_B=two\n",
+		},
+		{
+			name: "comment on a key inside a group stays inline",
+			data: map[string]string{"_S3_USER": "note", "S3_BOB": "muppet", "S3_USER": "Mark"},
+			want: "S3_BOB=muppet\n_S3_USER=note\nS3_USER=Mark\n",
+		},
+		{
+			name: "comments sharing a target are sorted",
+			data: map[string]string{"_S3_BOB": "bob", "_S3": "group", "S3_BOB": "muppet", "S3_USER": "Mark"},
+			want: "_S3=group\n_S3_BOB=bob\nS3_BOB=muppet\nS3_USER=Mark\n",
+		},
+		{
+			name: "lone underscore is an ordinary key",
+			data: map[string]string{"_": "u", "A": "a"},
+			want: "A=a\n_=u\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			data := make(map[string][]byte, len(test.data))
+			for k, v := range test.data {
+				data[k] = []byte(v)
+			}
+			if got := secretToEnv(v1.Secret{Data: data}); got != test.want {
+				t.Errorf("editor content = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestReadEnv(t *testing.T) {
 	largeValue := strings.Repeat("x", 70*1024)
 	content := "#DSN=disabled\r\n" +
