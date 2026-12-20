@@ -130,7 +130,9 @@ k8sec -n demo
    ```
 
    Keys that share a prefix (the part before the first `_`) are grouped together, with a
-   blank line between groups. See [The edit file](docs/usage.md#the-edit-file).
+   blank line between groups. A key like `_POSTGRES=note` is a comment that sits above the
+   `POSTGRES_` keys and is saved in the Secret. See
+   [The edit file](docs/usage.md#the-edit-file).
 
 3. Change a value, save and quit. `k8sec` updates the Secret:
 

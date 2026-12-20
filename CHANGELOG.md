@@ -21,6 +21,9 @@ existing tags were reconstructed from the git history.
 
 - Sort Secret keys in the editor and separate groups that share an underscore-delimited prefix with blank lines.
 
+- Comment keys: a key like `_S3=note` is shown directly above the `S3` / `S3_` keys it
+  describes, and is saved in the Secret like any other key.
+
 ### Fixed
 
 - Skip full-line comments in the Secret editor, including indented comments and commented-out assignments. Preserve literal `#` characters inside values.

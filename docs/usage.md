@@ -147,6 +147,38 @@ The ordering and blank lines are only for display. Kubernetes doesn't store an o
 blank lines are ignored when the file is read back, and opening and saving without edits
 still prints `no changes`. `--backup` files use the same layout.
 
+### Comments that stay with the Secret
+
+Lines starting with `#` are dropped when you save. To keep a note in the Secret, add it as
+a key that starts with `_`: `_S3=bucket credentials for uploads` is a note about `S3` and
+the `S3_` keys. `k8sec` puts it directly above the first key that is `S3` or starts with
+`S3_`:
+
+```text
+_NOTES=owned by the platform team
+
+_DATABASE=primary db, rotated quarterly
+DATABASE_URL=postgres://db.internal/app
+
+LOG_LEVEL=info
+PORT=8080
+
+_S3=bucket credentials for uploads
+S3_BOB=muppet
+S3_PASSWORD=change-me
+S3_USER=mark
+```
+
+- A note can describe a group (`_S3`), a single key (`_DATABASE_URL`), or the prefix of a
+  single key (`_DATABASE` above `DATABASE_URL`). A note on a key that isn't in a group gives
+  that key its own block.
+- Notes that match no key (`_NOTES` above) go at the top of the file.
+- Notes are ordinary keys in the Secret. Edit or delete them like any other line.
+
+> A note is visible to your app. A pod that loads the Secret with `envFrom` gets `_S3` as
+> an environment variable, and a Secret mounted as a volume gets a file called `_S3`. Don't
+> use notes in Secrets whose consumers reject unknown keys.
+
 Rules for the file:
 
 - One `KEY=VALUE` per line. Everything after the first `=` is the value.

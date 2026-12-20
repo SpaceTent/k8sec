@@ -46,7 +46,10 @@ flowchart TD
 base64-decoded these bytes). Keys are written in sorted order. It first counts how many keys
 share each prefix before the first `_`; a prefix used by two or more keys forms a group, and
 every other key falls into one shared "ungrouped" bucket. A blank line is written whenever the
-group changes from one key to the next. The same function produces the `--backup` files. `readEnv` reads the file back line by line:
+group changes from one key to the next. Comment keys (a `_` followed by at least one
+character) are taken out first: `_X` is written directly above the first key that is `X`
+or starts with `X_`, ungrouped keys it matches become their own group, and comments that
+match no key are written at the top. The same function produces the `--backup` files. `readEnv` reads the file back line by line:
 
 - skips blank lines and lines whose first non-whitespace character is `#`.
 - splits on the **first** `=` and skips lines without `=`.
