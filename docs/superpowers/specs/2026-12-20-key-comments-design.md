@@ -20,7 +20,10 @@ A **comment key** is any key that starts with `_` and has at least one more char
   - `_DATABASE` → above `DATABASE_URL`, even when it's the only `DATABASE_` key.
 - A commented key that would otherwise be in the shared "ungrouped" bucket gets its own
   block instead: the keys that comment `_X` matches (and that aren't already in a prefix
-  group) form a group, with blank lines around it like any other group.
+  group) form a group, with blank lines around it like any other group. If an `X_` prefix
+  group exists, a bare `X` key joins that group instead, so `_S3` covers `S3` and `S3_*`.
+- A comment's block is never split: it is printed at the position of its first key, even
+  when a key such as `SERVICEX` sorts between `SERVICE` and `SERVICE_NAME`.
 - Several comments with the same target are written in sorted order (`_S3` before `_S3_BOB`).
 - **Orphan comments** (no matching key, e.g. `_NOTES`) go at the very top of the file, sorted,
   followed by a blank line if anything comes after them.
@@ -34,17 +37,17 @@ Example:
 ```text
 _NOTES=owned by the platform team
 
-_S3=bucket credentials for uploads
-S3_BOB=muppet
-S3_PASSWORD=blah
-S3_SERVER=blah
-S3_USER=Mark
-
 _DATABASE=primary db
 DATABASE_URL=postgres://...
 
 LOG_LEVEL=info
 PORT=8080
+
+_S3=bucket credentials for uploads
+S3_BOB=muppet
+S3_PASSWORD=blah
+S3_SERVER=blah
+S3_USER=Mark
 ```
 
 ## Non-goals

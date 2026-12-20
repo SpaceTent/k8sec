@@ -275,8 +275,9 @@ func secretToEnv(secret v1.Secret) string {
 	}
 
 	// Attach each comment to its target. Ungrouped keys a comment matches
-	// form that comment's own group; comments are sorted, so the broadest
-	// comment claims them first.
+	// join the prefix group named after the comment if there is one (so _S3
+	// keeps S3 with the S3_ group), otherwise they form that comment's own
+	// group. Comments are sorted, so the broadest comment claims them first.
 	before := make(map[string][]string)
 	var orphans []string
 	for _, comment := range comments {
@@ -291,13 +292,35 @@ func secretToEnv(secret v1.Secret) string {
 				matched = true
 			}
 			if groups[key] == "" {
-				groups[key] = comment
+				if prefixCounts[target] >= 2 {
+					groups[key] = target
+				} else {
+					groups[key] = comment
+				}
 			}
 		}
 		if !matched {
 			orphans = append(orphans, comment)
 		}
 	}
+
+	// Keep each group together at the position of its first key. A key such
+	// as SERVICEX sorts between SERVICE and SERVICE_NAME and would otherwise
+	// split a group. Ungrouped keys keep their own position.
+	position := make(map[string]int, len(keys))
+	for i, key := range keys {
+		position[key] = i
+		if group := groups[key]; group != "" {
+			if first, ok := position["\x00"+group]; ok {
+				position[key] = first
+			} else {
+				position["\x00"+group] = i
+			}
+		}
+	}
+	slices.SortStableFunc(keys, func(a, b string) int {
+		return position[a] - position[b]
+	})
 
 	var b strings.Builder
 	for _, comment := range orphans {

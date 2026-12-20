@@ -88,6 +88,16 @@ func TestSecretToEnvComments(t *testing.T) {
 			want: "_S3=group\n_S3_BOB=bob\nS3_BOB=muppet\nS3_USER=Mark\n",
 		},
 		{
+			name: "keys sorting between a comment's matches don't split its block",
+			data: map[string]string{"_SERVICE": "note", "SERVICE": "on", "SERVICEX": "x", "SERVICE_NAME": "svc"},
+			want: "_SERVICE=note\nSERVICE=on\nSERVICE_NAME=svc\n\nSERVICEX=x\n",
+		},
+		{
+			name: "bare key joins its prefix group under the comment",
+			data: map[string]string{"_S3": "note", "S3": "on", "S3_A": "a", "S3_B": "b", "Z": "z"},
+			want: "_S3=note\nS3=on\nS3_A=a\nS3_B=b\n\nZ=z\n",
+		},
+		{
 			name: "lone underscore is an ordinary key",
 			data: map[string]string{"_": "u", "A": "a"},
 			want: "A=a\n_=u\n",
